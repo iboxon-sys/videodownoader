@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: videodownloader
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "10000"
+      - key: APP_URL
+        value: https://videodownloader-n0ds.onrender.com
+      - key: YTDLP_COOKIES_FILE
+        sync: false

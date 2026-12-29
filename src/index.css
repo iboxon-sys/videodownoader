@@ -1,0 +1,101 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-canvas: #F8F7F4;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F1F3F2;
+  --color-ink: #132620;
+  --color-ink-muted: #4E5E58;
+  --color-ink-faint: #6D7D77;
+  --color-border-hairline: rgba(19, 38, 32, 0.1);
+  --color-border-strong: rgba(19, 38, 32, 0.18);
+  --color-accent: #C8282B;
+  --color-accent-hover: #A91E21;
+  --color-accent-soft: #FDF1F1;
+  --color-pine: #1B4D3E;
+  --color-gold: #C4932E;
+  --color-success: #1B5E42;
+  --color-danger: #B91C1C;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--color-canvas);
+    background-image:
+      radial-gradient(ellipse 75% 42% at 50% 0%, rgba(212, 164, 55, 0.08), transparent 65%),
+      radial-gradient(ellipse 60% 35% at 88% 4%, rgba(27, 77, 62, 0.07), transparent 70%),
+      radial-gradient(ellipse 55% 30% at 8% 8%, rgba(200, 40, 43, 0.045), transparent 65%);
+    color: var(--color-ink);
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes ovf-snow-fall {
+  0% {
+    transform: translate3d(0, -24px, 0);
+  }
+  50% {
+    transform: translate3d(var(--ovf-drift, 16px), 52vh, 0);
+  }
+  100% {
+    transform: translate3d(calc(var(--ovf-drift, 16px) * -0.4), 106vh, 0);
+  }
+}
+
+.ovf-snowflake {
+  will-change: transform;
+  animation-name: ovf-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+@keyframes ovf-bulb-warmth {
+  0%, 100% {
+    opacity: 0.72;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.ovf-garland-bulb {
+  animation: ovf-bulb-warmth 4.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .ovf-snowfall {
+    display: none;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

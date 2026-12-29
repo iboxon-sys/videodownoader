@@ -1,0 +1,6 @@
+{
+  "name": "OvozFormat",
+  "description": "Videolarni istalgan havola yoki fayldan yuqori sifatli MP3 va MP4 formatiga aylantiruvchi media konverter platformasi.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
