@@ -32,28 +32,37 @@ INDEX_HTML = """<!doctype html>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Universal Video Yuklovchi</title>
-  <meta name="description" content="Video havolasini kiriting, pleyerda ko'ring va to'g'ridan-to'g'ri yuklab oling." />
+  <title>OvozFormat — Video Yuklovchi va Pleyer</title>
+  <meta name="description" content="Video havolasini kiriting — pleyer avtomatik ochiladi, ijro etiladi va yuklab olishingiz mumkin." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=JetBrains+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js" defer></script>
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #0b0f12;
-      --surface: #12181e;
-      --surface-2: #0d1217;
-      --surface-hover: #1b242c;
-      --border: rgba(255, 255, 255, 0.09);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text: #f1f5f9;
-      --text-soft: #94a3b8;
-      --text-muted: #64748b;
-      --accent: #16a34a;
-      --accent-hover: #15803d;
-      --accent-ring: rgba(34, 197, 94, 0.25);
-      --warn-bg: #231b0e;
-      --warn-border: rgba(245, 158, 11, 0.35);
-      --warn-text: #fcd34d;
-      --radius: 14px;
+      color-scheme: light;
+      --canvas: #F8F7F4;
+      --surface: #FFFFFF;
+      --surface-subtle: #F1F3F2;
+      --surface-preview: #F7F7F5;
+      --ink: #132620;
+      --ink-muted: #4E5E58;
+      --ink-faint: #6D7D77;
+      --border: rgba(19, 38, 32, 0.1);
+      --border-strong: rgba(19, 38, 32, 0.18);
+      --accent: #C8282B;
+      --accent-hover: #A91E21;
+      --accent-ring: rgba(200, 40, 43, 0.16);
+      --pine: #1B4D3E;
+      --gold: #C4932E;
+      --gold-soft: #E6C66E;
+      --warn-bg: #FEF6E7;
+      --warn-border: rgba(154, 91, 19, 0.24);
+      --warn-text: #9A5B13;
+      --ok-text: #16794B;
+      --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
     * {
@@ -63,78 +72,132 @@ INDEX_HTML = """<!doctype html>
     body {
       margin: 0;
       min-height: 100vh;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background:
-        radial-gradient(900px 420px at 50% -120px, rgba(22, 163, 74, 0.12), transparent 68%),
-        var(--bg);
-      color: var(--text);
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background-color: var(--canvas);
+      background-image:
+        radial-gradient(ellipse 75% 42% at 50% 0%, rgba(212, 164, 55, 0.08), transparent 65%),
+        radial-gradient(ellipse 60% 35% at 88% 4%, rgba(27, 77, 62, 0.07), transparent 70%),
+        radial-gradient(ellipse 55% 30% at 8% 8%, rgba(200, 40, 43, 0.045), transparent 65%);
       line-height: 1.5;
       display: flex;
       flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      border-bottom: 1px solid rgba(19, 38, 32, 0.09);
+      background: rgba(248, 247, 244, 0.92);
+      backdrop-filter: blur(12px);
+    }
+
+    .topbar-inner {
+      max-width: 1160px;
+      margin: 0 auto;
+      height: 64px;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .wordmark {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .topbar-nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    .topbar-nav a {
+      color: inherit;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .topbar-nav a:hover {
+      color: var(--ink);
+    }
+
+    .garland {
+      width: 100%;
+      height: 14px;
+      display: block;
+      overflow: hidden;
     }
 
     .container {
       width: 100%;
-      max-width: 780px;
+      max-width: 860px;
       margin: 0 auto;
-      padding: 40px 20px 56px;
+      padding: 44px 20px 64px;
       flex: 1;
     }
 
-    .brand {
+    .eyebrow {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--pine);
+      margin-bottom: 10px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
+      gap: 8px;
     }
 
-    .brand-mark {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: rgba(22, 163, 74, 0.14);
-      border: 1px solid rgba(34, 197, 94, 0.32);
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
-    }
-
-    .brand-name {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--text);
+    .eyebrow-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      display: inline-block;
     }
 
     h1 {
       margin: 0;
-      font-size: clamp(1.75rem, 3.8vw, 2.35rem);
+      font-family: var(--font-display);
+      font-size: clamp(1.85rem, 3.4vw, 2.6rem);
       font-weight: 700;
-      line-height: 1.15;
-      letter-spacing: -0.03em;
-      max-width: 24ch;
+      line-height: 1.1;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+      max-width: 26ch;
     }
 
     .subtitle {
       margin: 12px 0 28px;
       font-size: 15px;
-      color: var(--text-soft);
-      max-width: 58ch;
+      color: var(--ink-muted);
+      max-width: 60ch;
     }
 
-    .card {
+    .studio-card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 22px;
-      box-shadow: 0 24px 60px -30px rgba(0, 0, 0, 0.75);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 14px 40px -20px rgba(19, 38, 32, 0.16);
     }
 
     .form-label {
       display: block;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-soft);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
       margin-bottom: 8px;
     }
 
@@ -145,24 +208,25 @@ INDEX_HTML = """<!doctype html>
     }
 
     .url-input {
-      flex: 1 1 280px;
-      height: 46px;
+      flex: 1 1 300px;
+      height: 44px;
       padding: 0 14px;
-      border-radius: 10px;
+      border-radius: 8px;
       border: 1px solid var(--border-strong);
-      background: var(--surface-2);
-      color: var(--text);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
       font-size: 14px;
       outline: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .url-input::placeholder {
-      color: var(--text-muted);
+      color: var(--ink-faint);
     }
 
     .url-input:focus {
-      border-color: #22c55e;
+      border-color: var(--accent);
       box-shadow: 0 0 0 3px var(--accent-ring);
     }
 
@@ -177,12 +241,12 @@ INDEX_HTML = """<!doctype html>
       align-items: center;
       justify-content: center;
       gap: 8px;
-      height: 46px;
+      height: 44px;
       padding: 0 18px;
-      border-radius: 10px;
+      border-radius: 8px;
+      font-family: inherit;
       font-size: 14px;
       font-weight: 600;
-      font-family: inherit;
       text-decoration: none;
       cursor: pointer;
       white-space: nowrap;
@@ -201,41 +265,51 @@ INDEX_HTML = """<!doctype html>
 
     .btn-primary {
       background: var(--accent);
-      color: #ffffff;
+      color: #FFFFFF;
+      box-shadow: 0 8px 18px -8px rgba(200, 40, 43, 0.55);
     }
 
     .btn-primary:hover:not(:disabled) {
       background: var(--accent-hover);
     }
 
+    .btn-ink {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .btn-ink:hover:not(:disabled) {
+      background: var(--pine);
+    }
+
     .btn-secondary {
-      background: var(--surface-2);
-      border-color: var(--border-strong);
-      color: var(--text);
+      background: var(--surface);
+      border-color: rgba(19, 38, 32, 0.16);
+      color: var(--ink);
       font-weight: 500;
     }
 
     .btn-secondary:hover:not(:disabled) {
-      background: var(--surface-hover);
+      background: var(--surface-subtle);
     }
 
     .btn-sm {
-      height: 40px;
+      height: 38px;
       padding: 0 15px;
       font-size: 13px;
     }
 
-    .hint {
+    .platform-hint {
       margin: 10px 0 0;
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--ink-muted);
     }
 
     .spinner {
       width: 15px;
       height: 15px;
-      border: 2px solid rgba(255, 255, 255, 0.35);
-      border-top-color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.4);
+      border-top-color: #FFFFFF;
       border-radius: 50%;
       animation: spin 0.7s linear infinite;
     }
@@ -244,26 +318,26 @@ INDEX_HTML = """<!doctype html>
       to { transform: rotate(360deg); }
     }
 
-    .result-box {
-      margin-top: 22px;
-      padding-top: 20px;
-      border-top: 1px solid var(--border);
+    .preview-card {
+      margin-top: 18px;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--surface-preview);
+      border: 1px solid rgba(19, 38, 32, 0.08);
     }
 
     .meta-row {
       display: flex;
-      gap: 16px;
+      gap: 14px;
       align-items: flex-start;
-      margin-bottom: 16px;
     }
 
     .thumb-wrap {
-      width: 160px;
+      width: 156px;
       aspect-ratio: 16 / 9;
-      border-radius: 10px;
+      border-radius: 8px;
       overflow: hidden;
-      background: #070a0d;
-      border: 1px solid var(--border);
+      background: #1C1C20;
       flex-shrink: 0;
       position: relative;
     }
@@ -280,10 +354,10 @@ INDEX_HTML = """<!doctype html>
       right: 6px;
       bottom: 6px;
       padding: 2px 6px;
-      border-radius: 5px;
+      border-radius: 4px;
       background: rgba(0, 0, 0, 0.78);
-      color: #ffffff;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: #FFFFFF;
+      font-family: var(--font-mono);
       font-size: 11px;
       font-variant-numeric: tabular-nums;
     }
@@ -295,43 +369,51 @@ INDEX_HTML = """<!doctype html>
 
     .video-title {
       margin: 0;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 600;
       line-height: 1.35;
-      color: var(--text);
+      color: var(--ink);
       word-break: break-word;
     }
 
     .video-meta {
-      margin: 6px 0 0;
-      font-size: 13px;
-      color: var(--text-soft);
+      margin: 4px 0 0;
+      font-size: 12px;
+      color: var(--ink-muted);
       font-variant-numeric: tabular-nums;
     }
 
+    .status-line {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: var(--ok-text);
+      font-weight: 500;
+    }
+
     .player-wrap {
+      margin-top: 14px;
       border-radius: 12px;
       overflow: hidden;
-      background: #050709;
-      border: 1px solid var(--border);
+      background: #111312;
     }
 
     video {
       display: block;
       width: 100%;
-      max-height: 380px;
+      max-height: 360px;
       aspect-ratio: 16 / 9;
-      background: #050709;
+      background: #111312;
+      object-fit: contain;
     }
 
-    .alert-box {
-      margin-top: 14px;
-      padding: 14px 16px;
-      border-radius: 12px;
+    .notice-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
       background: var(--warn-bg);
       border: 1px solid var(--warn-border);
       color: var(--warn-text);
-      font-size: 14px;
+      font-size: 13px;
       line-height: 1.5;
     }
 
@@ -339,7 +421,7 @@ INDEX_HTML = """<!doctype html>
       display: flex;
       flex-wrap: wrap;
       gap: 10px;
-      margin-top: 16px;
+      margin-top: 14px;
       align-items: center;
     }
 
@@ -347,26 +429,51 @@ INDEX_HTML = """<!doctype html>
       display: none !important;
     }
 
-    .footer {
-      max-width: 780px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 0 20px 28px;
+    .site-footer {
+      border-top: 1px solid rgba(196, 147, 46, 0.35);
+      background: var(--ink);
+      color: #D7E1DD;
+      padding: 26px 24px;
       font-size: 12px;
-      color: var(--text-muted);
+    }
+
+    .footer-inner {
+      max-width: 1160px;
+      margin: 0 auto;
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 12px;
+      align-items: center;
       justify-content: space-between;
     }
 
-    @media (max-width: 600px) {
-      .container {
-        padding-top: 28px;
+    .footer-brand {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .footer-link {
+      color: var(--gold-soft);
+      text-decoration: none;
+    }
+
+    .footer-link:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 0 16px;
       }
 
-      .card {
-        padding: 16px;
+      .container {
+        padding: 28px 16px 44px;
+      }
+
+      .studio-card {
+        padding: 18px;
       }
 
       .actions-inline {
@@ -392,24 +499,42 @@ INDEX_HTML = """<!doctype html>
   </style>
 </head>
 <body>
-  <main class="container">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-          <path d="M8 6.5L18 12L8 17.5V6.5Z" fill="#22C55E"/>
-        </svg>
-      </div>
-      <span class="brand-name">Universal Video Yuklovchi</span>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="wordmark" href="#konverter">OvozFormat</a>
+      <nav class="topbar-nav" aria-label="Asosiy menyu">
+        <a href="#konverter">Konverter</a>
+        <a href="/health">Holat</a>
+      </nav>
     </div>
+    <svg class="garland" viewBox="0 0 1200 14" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,3 Q150,11 300,3 T600,3 T900,3 T1200,3" fill="none" stroke="rgba(19,38,32,0.18)" stroke-width="1"/>
+      <circle cx="80" cy="6.5" r="2.6" fill="#C8282B" opacity="0.85"/>
+      <circle cx="200" cy="5" r="2.6" fill="#C4932E" opacity="0.9"/>
+      <circle cx="320" cy="4.2" r="2.6" fill="#1B4D3E" opacity="0.85"/>
+      <circle cx="440" cy="6.5" r="2.6" fill="#C8282B" opacity="0.85"/>
+      <circle cx="560" cy="5" r="2.6" fill="#C4932E" opacity="0.9"/>
+      <circle cx="680" cy="4.5" r="2.6" fill="#1B4D3E" opacity="0.85"/>
+      <circle cx="800" cy="6.5" r="2.6" fill="#C8282B" opacity="0.85"/>
+      <circle cx="920" cy="4.8" r="2.6" fill="#C4932E" opacity="0.9"/>
+      <circle cx="1040" cy="6" r="2.6" fill="#1B4D3E" opacity="0.85"/>
+      <circle cx="1140" cy="4.6" r="2.6" fill="#C8282B" opacity="0.85"/>
+    </svg>
+  </header>
 
-    <h1>Video havolasini kiriting, ko‘ring va yuklab oling</h1>
+  <main id="konverter" class="container">
+    <div class="eyebrow">
+      <span class="eyebrow-dot" aria-hidden="true"></span>
+      <span>OvozFormat · Universal video pleyer va yuklovchi</span>
+    </div>
+    <h1>Video havolasini kiriting — pleyer avtomatik ochiladi</h1>
     <p class="subtitle">
-      Havolani joylashtiring — agar platforma to‘g‘ridan-to‘g‘ri oqim bersa, uni shu yerda pleyerda ochib yuklab olishingiz mumkin.
+      Havolani joylashtirishingiz bilan server oqimni tekshiradi, mediapleyerni ochadi, videoni avtomatik ijro etadi va yuklab olish tugmasini chiqaradi.
     </p>
 
-    <section class="card" aria-label="Video yuklovchi">
+    <section class="studio-card" aria-label="Video yuklovchi studiya">
       <form id="inspect-form" novalidate>
-        <label class="form-label" for="video-url">Video havolasi (URL)</label>
+        <label class="form-label" for="video-url">Video havolasi</label>
         <div class="input-row">
           <input
             id="video-url"
@@ -417,7 +542,7 @@ INDEX_HTML = """<!doctype html>
             type="url"
             inputmode="url"
             autocomplete="off"
-            placeholder="https://www.youtube.com/watch?v=... yoki .mp4 havola"
+            placeholder="https://example.com/video.mp4 yoki YouTube, TikTok, Instagram havolasi"
             required
           />
           <div class="actions-inline">
@@ -428,10 +553,10 @@ INDEX_HTML = """<!doctype html>
             </button>
           </div>
         </div>
-        <p class="hint">YouTube · TikTok · Instagram · Vimeo · X · Dailymotion · to‘g‘ridan-to‘g‘ri MP4 / HLS (.m3u8)</p>
+        <p class="platform-hint">YouTube · TikTok · Instagram · Vimeo · X · Dailymotion · VK · Telegram · to‘g‘ridan-to‘g‘ri MP4 / HLS (.m3u8)</p>
       </form>
 
-      <div id="result-box" class="result-box hidden" aria-live="polite">
+      <div id="preview-card" class="preview-card hidden" aria-live="polite">
         <div id="meta-row" class="meta-row hidden">
           <div id="thumb-wrap" class="thumb-wrap hidden">
             <img id="video-thumb" alt="Video rasmi" referrerpolicy="no-referrer" />
@@ -440,18 +565,19 @@ INDEX_HTML = """<!doctype html>
           <div class="meta-text">
             <h2 id="video-title" class="video-title"></h2>
             <p id="video-meta" class="video-meta"></p>
+            <p id="status-line" class="status-line hidden"></p>
           </div>
         </div>
 
         <div id="player-wrap" class="player-wrap hidden">
-          <video id="video-player" controls playsinline preload="metadata"></video>
+          <video id="video-player" controls autoplay playsinline preload="auto"></video>
         </div>
 
-        <div id="notice-box" class="alert-box hidden" role="alert"></div>
+        <div id="notice-box" class="notice-box hidden" role="alert"></div>
 
         <div class="result-actions">
-          <button id="download-btn" class="btn btn-primary btn-sm hidden" type="button">
-            Yuklab olish
+          <button id="download-btn" class="btn btn-ink btn-sm hidden" type="button">
+            Yuklab olish (MP4)
           </button>
           <a
             id="open-site-link"
@@ -467,9 +593,15 @@ INDEX_HTML = """<!doctype html>
     </section>
   </main>
 
-  <footer class="footer">
-    <span>FastAPI + yt-dlp · Oqim to‘g‘ridan-to‘g‘ri brauzerda ochiladi</span>
-    <span>Holat: <a href="/health" style="color:#94a3b8;text-decoration:none;">/health</a></span>
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <span class="footer-brand">OvozFormat</span>
+        <span style="margin:0 8px;color:#8CA39A;">·</span>
+        <span>Ochiq oqimlar to‘g‘ridan-to‘g‘ri brauzerda ijro etiladi</span>
+      </div>
+      <a class="footer-link" href="/health">Server holati (/health)</a>
+    </div>
   </footer>
 
   <script>
@@ -483,13 +615,14 @@ INDEX_HTML = """<!doctype html>
       const submitSpinner = document.getElementById("submit-spinner");
       const submitLabel = document.getElementById("submit-label");
 
-      const resultBox = document.getElementById("result-box");
+      const previewCard = document.getElementById("preview-card");
       const metaRow = document.getElementById("meta-row");
       const thumbWrap = document.getElementById("thumb-wrap");
       const videoThumb = document.getElementById("video-thumb");
       const durationBadge = document.getElementById("duration-badge");
       const videoTitle = document.getElementById("video-title");
       const videoMeta = document.getElementById("video-meta");
+      const statusLine = document.getElementById("status-line");
 
       const playerWrap = document.getElementById("player-wrap");
       const videoPlayer = document.getElementById("video-player");
@@ -499,6 +632,10 @@ INDEX_HTML = """<!doctype html>
       const resetBtn = document.getElementById("reset-btn");
 
       let hlsInstance = null;
+      let activeAbort = null;
+      let debounceTimer = null;
+      let lastInspectedUrl = "";
+      let isInspecting = false;
       let currentStreamUrl = "";
       let currentTitle = "video";
       let currentIsHls = false;
@@ -539,12 +676,24 @@ INDEX_HTML = """<!doctype html>
           hlsInstance = null;
         }
         videoPlayer.pause();
+        videoPlayer.muted = false;
         videoPlayer.removeAttribute("src");
         videoPlayer.removeAttribute("poster");
         videoPlayer.load();
       }
 
+      function tryAutoPlay() {
+        const p = videoPlayer.play();
+        if (p && typeof p.catch === "function") {
+          p.catch(() => {
+            videoPlayer.muted = true;
+            videoPlayer.play().catch(() => {});
+          });
+        }
+      }
+
       function setLoading(loading) {
+        isInspecting = loading;
         submitBtn.disabled = loading;
         pasteBtn.disabled = loading;
         submitSpinner.classList.toggle("hidden", !loading);
@@ -556,13 +705,30 @@ INDEX_HTML = """<!doctype html>
         noticeBox.classList.remove("hidden");
       }
 
+      function resetPreview() {
+        destroyPlayer();
+        currentStreamUrl = "";
+        currentTitle = "video";
+        currentIsHls = false;
+        currentExt = "mp4";
+        previewCard.classList.add("hidden");
+        metaRow.classList.add("hidden");
+        thumbWrap.classList.add("hidden");
+        durationBadge.classList.add("hidden");
+        statusLine.classList.add("hidden");
+        playerWrap.classList.add("hidden");
+        noticeBox.classList.add("hidden");
+        downloadBtn.classList.add("hidden");
+        openSiteLink.classList.add("hidden");
+        videoThumb.removeAttribute("src");
+      }
+
       function showBlockedState(originalUrl, message) {
         destroyPlayer();
         playerWrap.classList.add("hidden");
         downloadBtn.classList.add("hidden");
         metaRow.classList.add("hidden");
-        resultBox.classList.remove("hidden");
-
+        previewCard.classList.remove("hidden");
         showNotice(message || BLOCKED_FALLBACK);
 
         if (isSafeHttpUrl(originalUrl)) {
@@ -573,31 +739,19 @@ INDEX_HTML = """<!doctype html>
         }
       }
 
-      function resetAll() {
-        destroyPlayer();
-        currentStreamUrl = "";
-        currentTitle = "video";
-        currentIsHls = false;
-        currentExt = "mp4";
-        resultBox.classList.add("hidden");
-        metaRow.classList.add("hidden");
-        thumbWrap.classList.add("hidden");
-        durationBadge.classList.add("hidden");
-        playerWrap.classList.add("hidden");
-        noticeBox.classList.add("hidden");
-        downloadBtn.classList.add("hidden");
-        openSiteLink.classList.add("hidden");
-        videoThumb.removeAttribute("src");
-      }
-
-      function attachStream(streamUrl, isHls, posterUrl) {
+      function attachAndPlay(streamUrl, isHls, posterUrl) {
         destroyPlayer();
         if (posterUrl && isSafeHttpUrl(posterUrl)) {
           videoPlayer.setAttribute("poster", posterUrl);
         }
 
+        playerWrap.classList.remove("hidden");
+
         if (isHls && window.Hls && window.Hls.isSupported()) {
           hlsInstance = new window.Hls({ enableWorker: true });
+          hlsInstance.on(window.Hls.Events.MANIFEST_PARSED, () => {
+            tryAutoPlay();
+          });
           hlsInstance.on(window.Hls.Events.ERROR, (_event, data) => {
             if (data && data.fatal) {
               playerWrap.classList.add("hidden");
@@ -608,10 +762,15 @@ INDEX_HTML = """<!doctype html>
           hlsInstance.attachMedia(videoPlayer);
         } else {
           videoPlayer.setAttribute("src", streamUrl);
+          tryAutoPlay();
         }
-
-        playerWrap.classList.remove("hidden");
       }
+
+      videoPlayer.addEventListener("loadedmetadata", () => {
+        if (currentStreamUrl) {
+          tryAutoPlay();
+        }
+      });
 
       videoPlayer.addEventListener("error", () => {
         if (!currentStreamUrl) return;
@@ -623,22 +782,145 @@ INDEX_HTML = """<!doctype html>
         thumbWrap.classList.add("hidden");
       });
 
+      async function inspectUrl(rawUrl, force) {
+        const trimmed = (rawUrl || "").trim();
+        if (!trimmed) return;
+        if (!isSafeHttpUrl(trimmed)) {
+          if (force) {
+            resetPreview();
+            previewCard.classList.remove("hidden");
+            showNotice("Iltimos, to'g'ri http:// yoki https:// video havolasini kiriting.");
+          }
+          return;
+        }
+        if (!force && trimmed === lastInspectedUrl && isInspecting) return;
+
+        if (activeAbort) activeAbort.abort();
+        const controller = new AbortController();
+        activeAbort = controller;
+        lastInspectedUrl = trimmed;
+
+        resetPreview();
+        previewCard.classList.remove("hidden");
+        videoTitle.textContent = "Video ma'lumotlari va oqim tekshirilmoqda...";
+        videoMeta.textContent = "";
+        statusLine.classList.add("hidden");
+        metaRow.classList.remove("hidden");
+        thumbWrap.classList.add("hidden");
+        setLoading(true);
+
+        try {
+          const res = await fetch("/info?url=" + encodeURIComponent(trimmed), {
+            signal: controller.signal,
+          });
+          let data = null;
+          try {
+            data = await res.json();
+          } catch {
+            data = null;
+          }
+          if (controller.signal.aborted) return;
+
+          if (!res.ok || !data || !isSafeHttpUrl(data.stream_url)) {
+            const detail = data && typeof data.detail === "string" ? data.detail : BLOCKED_FALLBACK;
+            showBlockedState(trimmed, detail);
+            return;
+          }
+
+          currentStreamUrl = data.stream_url;
+          currentTitle = typeof data.title === "string" && data.title.trim() ? data.title.trim() : "Video";
+          currentIsHls = Boolean(data.is_hls) || /\\.m3u8(\\?|$)/i.test(currentStreamUrl);
+          currentExt = typeof data.ext === "string" && data.ext.trim() ? data.ext.trim() : (currentIsHls ? "m3u8" : "mp4");
+
+          const pageUrl = isSafeHttpUrl(data.webpage_url) ? data.webpage_url : trimmed;
+          const formattedDur = formatDuration(data.duration);
+
+          videoTitle.textContent = currentTitle;
+          const metaParts = [];
+          if (typeof data.extractor === "string" && data.extractor.trim()) metaParts.push(data.extractor.trim());
+          if (formattedDur) metaParts.push(formattedDur);
+          metaParts.push(currentIsHls ? "HLS" : currentExt.toUpperCase());
+          videoMeta.textContent = metaParts.join(" · ");
+
+          statusLine.textContent = "Oqim tayyor — pleyer ochildi va avtomatik ijro boshlandi.";
+          statusLine.classList.remove("hidden");
+
+          if (isSafeHttpUrl(data.thumbnail)) {
+            videoThumb.setAttribute("src", data.thumbnail);
+            thumbWrap.classList.remove("hidden");
+            if (formattedDur) {
+              durationBadge.textContent = formattedDur;
+              durationBadge.classList.remove("hidden");
+            }
+          } else {
+            thumbWrap.classList.add("hidden");
+          }
+
+          noticeBox.classList.add("hidden");
+          attachAndPlay(currentStreamUrl, currentIsHls, data.thumbnail);
+
+          downloadBtn.textContent = currentIsHls ? "Oqimni ochish (HLS)" : "Yuklab olish (" + currentExt.toUpperCase() + ")";
+          downloadBtn.classList.remove("hidden");
+
+          openSiteLink.setAttribute("href", pageUrl);
+          openSiteLink.classList.remove("hidden");
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+          showBlockedState(trimmed, BLOCKED_FALLBACK);
+        } finally {
+          if (!controller.signal.aborted) {
+            setLoading(false);
+          }
+        }
+      }
+
+      // Auto-open player as soon as a valid video link is typed or pasted
+      urlInput.addEventListener("input", () => {
+        if (debounceTimer) clearTimeout(debounceTimer);
+        const val = (urlInput.value || "").trim();
+        if (!val) {
+          if (activeAbort) activeAbort.abort();
+          lastInspectedUrl = "";
+          resetPreview();
+          return;
+        }
+        if (!isSafeHttpUrl(val) || val === lastInspectedUrl) return;
+        debounceTimer = setTimeout(() => {
+          void inspectUrl(val, false);
+        }, 350);
+      });
+
+      urlInput.addEventListener("paste", () => {
+        setTimeout(() => {
+          const val = (urlInput.value || "").trim();
+          if (isSafeHttpUrl(val)) {
+            if (debounceTimer) clearTimeout(debounceTimer);
+            void inspectUrl(val, true);
+          }
+        }, 30);
+      });
+
       pasteBtn.addEventListener("click", async () => {
         try {
           const text = (await navigator.clipboard.readText() || "").trim();
           if (text) {
             urlInput.value = text;
-            urlInput.focus();
+            if (debounceTimer) clearTimeout(debounceTimer);
+            void inspectUrl(text, true);
           }
         } catch {
-          resultBox.classList.remove("hidden");
+          previewCard.classList.remove("hidden");
           showNotice("Buferdan o'qishga ruxsat berilmadi. Havolani qo'lda joylashtiring.");
         }
       });
 
       resetBtn.addEventListener("click", () => {
+        if (debounceTimer) clearTimeout(debounceTimer);
+        if (activeAbort) activeAbort.abort();
+        lastInspectedUrl = "";
         urlInput.value = "";
-        resetAll();
+        setLoading(false);
+        resetPreview();
         urlInput.focus();
       });
 
@@ -680,76 +962,10 @@ INDEX_HTML = """<!doctype html>
         }
       });
 
-      form.addEventListener("submit", async (event) => {
+      form.addEventListener("submit", (event) => {
         event.preventDefault();
-        const rawUrl = (urlInput.value || "").trim();
-        resetAll();
-
-        if (!isSafeHttpUrl(rawUrl)) {
-          resultBox.classList.remove("hidden");
-          showNotice("Iltimos, to'g'ri http:// yoki https:// video havolasini kiriting.");
-          return;
-        }
-
-        setLoading(true);
-        try {
-          const res = await fetch("/info?url=" + encodeURIComponent(rawUrl));
-          let data = null;
-          try {
-            data = await res.json();
-          } catch {
-            data = null;
-          }
-
-          if (!res.ok || !data || !isSafeHttpUrl(data.stream_url)) {
-            const detail = data && typeof data.detail === "string" ? data.detail : BLOCKED_FALLBACK;
-            showBlockedState(rawUrl, detail);
-            return;
-          }
-
-          currentStreamUrl = data.stream_url;
-          currentTitle = typeof data.title === "string" && data.title.trim() ? data.title.trim() : "Video";
-          currentIsHls = Boolean(data.is_hls) || /\\.m3u8(\\?|$)/i.test(currentStreamUrl);
-          currentExt = typeof data.ext === "string" && data.ext.trim() ? data.ext.trim() : (currentIsHls ? "m3u8" : "mp4");
-
-          const pageUrl = isSafeHttpUrl(data.webpage_url) ? data.webpage_url : rawUrl;
-          const formattedDur = formatDuration(data.duration);
-
-          videoTitle.textContent = currentTitle;
-          const metaParts = [];
-          if (typeof data.extractor === "string" && data.extractor.trim()) metaParts.push(data.extractor.trim());
-          if (formattedDur) metaParts.push(formattedDur);
-          metaParts.push(currentIsHls ? "HLS" : currentExt.toUpperCase());
-          videoMeta.textContent = metaParts.join(" · ");
-
-          if (isSafeHttpUrl(data.thumbnail)) {
-            videoThumb.setAttribute("src", data.thumbnail);
-            thumbWrap.classList.remove("hidden");
-            if (formattedDur) {
-              durationBadge.textContent = formattedDur;
-              durationBadge.classList.remove("hidden");
-            }
-          } else {
-            thumbWrap.classList.add("hidden");
-          }
-
-          metaRow.classList.remove("hidden");
-          noticeBox.classList.add("hidden");
-
-          attachStream(currentStreamUrl, currentIsHls, data.thumbnail);
-
-          downloadBtn.textContent = currentIsHls ? "Oqimni ochish (HLS)" : "Yuklab olish (" + currentExt.toUpperCase() + ")";
-          downloadBtn.classList.remove("hidden");
-
-          openSiteLink.setAttribute("href", pageUrl);
-          openSiteLink.classList.remove("hidden");
-
-          resultBox.classList.remove("hidden");
-        } catch {
-          showBlockedState(rawUrl, BLOCKED_FALLBACK);
-        } finally {
-          setLoading(false);
-        }
+        if (debounceTimer) clearTimeout(debounceTimer);
+        void inspectUrl(urlInput.value, true);
       });
     })();
   </script>
@@ -757,7 +973,7 @@ INDEX_HTML = """<!doctype html>
 </html>
 """
 
-app = FastAPI(title="Universal Video Downloader API")
+app = FastAPI(title="OvozFormat Video Downloader API")
 
 # Public unauthenticated metadata endpoint; credentials stay disabled with wildcard origins.
 app.add_middleware(

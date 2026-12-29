@@ -390,7 +390,7 @@ export function getPlatformEmbedUrl(
     const safeId = id.replace(/[^a-zA-Z0-9_-]/g, '');
     if (safeId.length >= 6 && safeId.length <= 20) {
       return {
-        embedUrl: `https://www.youtube-nocookie.com/embed/${safeId}?rel=0&modestbranding=1`,
+        embedUrl: `https://www.youtube-nocookie.com/embed/${safeId}?rel=0&modestbranding=1&autoplay=1&mute=1`,
         label: 'YouTube pleyeri',
       };
     }
@@ -401,7 +401,7 @@ export function getPlatformEmbedUrl(
     const match = path.match(/\/(\d{5,15})/);
     if (match?.[1]) {
       return {
-        embedUrl: `https://player.vimeo.com/video/${match[1]}`,
+        embedUrl: `https://player.vimeo.com/video/${match[1]}?autoplay=1&muted=1`,
         label: 'Vimeo pleyeri',
       };
     }
@@ -415,7 +415,7 @@ export function getPlatformEmbedUrl(
         : path.match(/\/video\/([a-zA-Z0-9]{4,16})/);
     if (match?.[1]) {
       return {
-        embedUrl: `https://www.dailymotion.com/embed/video/${match[1]}`,
+        embedUrl: `https://www.dailymotion.com/embed/video/${match[1]}?autoplay=1&mute=1`,
         label: 'Dailymotion pleyeri',
       };
     }

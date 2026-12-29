@@ -55,12 +55,36 @@ export function StreamPreviewPlayer({
     if (!video || !activeSrc || useEmbedFallback || playbackError) return;
 
     let hls: Hls | null = null;
+    let cancelled = false;
+
+    const tryAutoPlay = () => {
+      if (cancelled) return;
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          if (cancelled) return;
+          video.muted = true;
+          video.play().catch(() => {
+            // Browser blocked even muted autoplay; user can press play manually
+          });
+        });
+      }
+    };
+
+    const onLoadedMetadata = () => {
+      tryAutoPlay();
+    };
+
+    video.addEventListener('loadedmetadata', onLoadedMetadata, { once: true });
 
     if (isHls) {
       if (Hls.isSupported()) {
         hls = new Hls({
           enableWorker: true,
           lowLatencyMode: false,
+        });
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          tryAutoPlay();
         });
         hls.on(Hls.Events.ERROR, (_event, data) => {
           if (!data.fatal) return;
@@ -77,6 +101,7 @@ export function StreamPreviewPlayer({
         hls.attachMedia(video);
       } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
         video.src = activeSrc;
+        tryAutoPlay();
       } else if (embedInfo) {
         setUseEmbedFallback(true);
       } else {
@@ -84,9 +109,12 @@ export function StreamPreviewPlayer({
       }
     } else {
       video.src = activeSrc;
+      tryAutoPlay();
     }
 
     return () => {
+      cancelled = true;
+      video.removeEventListener('loadedmetadata', onLoadedMetadata);
       if (hls) {
         hls.destroy();
       }
@@ -165,8 +193,9 @@ export function StreamPreviewPlayer({
           <video
             ref={videoRef}
             controls
+            autoPlay
             playsInline
-            preload="metadata"
+            preload="auto"
             poster={posterUrl}
             onError={handleVideoError}
             className="block w-full max-h-[280px] aspect-video bg-[#111312] object-contain"
