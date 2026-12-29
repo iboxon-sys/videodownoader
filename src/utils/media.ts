@@ -1,4 +1,4 @@
-import type { HistoryEntry, Mp3Bitrate, Mp4Preset, OutputFormat } from '../types/media';
+import type { HistoryEntry, InspectUrlResult, Mp3Bitrate, Mp4Preset, OutputFormat } from '../types/media';
 
 export interface PlatformDetection {
   id: string;
@@ -498,3 +498,134 @@ export function getPlatformEmbedUrl(
 
   return null;
 }
+
+export const DEFAULT_RENDER_BACKEND_URL = 'https://videodownloader-n0ds.onrender.com';
+
+export const STREAM_BLOCKED_COPY =
+  "Ushbu platforma oqimni serverdan to'g'ridan-to'g'ri bermadi";
+
+export interface RemoteVideoInfoPayload {
+  title?: string;
+  thumbnail?: string | null;
+  duration?: number | null;
+  stream_url?: string | null;
+  ext?: string | null;
+  is_hls?: boolean;
+  extractor?: string | null;
+  webpage_url?: string | null;
+  detail?: string;
+  error?: string;
+}
+
+export function getRenderBackendBaseUrl(envOverride?: string): string {
+  const candidate = (envOverride || '').trim();
+  const raw = candidate || DEFAULT_RENDER_BACKEND_URL;
+  if (!isSafeExternalHref(raw)) {
+    return DEFAULT_RENDER_BACKEND_URL;
+  }
+  return raw.replace(/\/+$/, '');
+}
+
+export function buildBlockedInspectResult(
+  rawUrl: string,
+  options?: {
+    reasonCode?: string;
+    message?: string;
+    title?: string;
+    thumbnail?: string;
+  }
+): InspectUrlResult {
+  const detected = detectPlatform(rawUrl);
+  const customMessage = (options?.message || '').trim();
+  const finalMessage =
+    customMessage && /bermadi/i.test(customMessage)
+      ? customMessage
+      : STREAM_BLOCKED_COPY;
+
+  return {
+    url: rawUrl,
+    platform: detected.id,
+    platformLabel: detected.label || 'Veb-havola',
+    canConvertDirectly: false,
+    reasonCode: options?.reasonCode || 'STREAM_BLOCKED',
+    suggestedTitle: options?.title || `${detected.label || 'Video'} video`,
+    title: options?.title,
+    thumbnail: isSafeExternalHref(options?.thumbnail) ? options?.thumbnail : undefined,
+    warningMessage: finalMessage,
+    message: finalMessage,
+  };
+}
+
+export function mapRemoteInfoToInspectResult(
+  rawUrl: string,
+  status: number,
+  payload: RemoteVideoInfoPayload | null
+): InspectUrlResult {
+  const detected = detectPlatform(rawUrl);
+  const title = typeof payload?.title === 'string' && payload.title.trim() ? payload.title.trim() : undefined;
+  const thumbnail =
+    typeof payload?.thumbnail === 'string' && isSafeExternalHref(payload.thumbnail)
+      ? payload.thumbnail
+      : undefined;
+  const detail =
+    typeof payload?.detail === 'string' && payload.detail.trim()
+      ? payload.detail.trim()
+      : typeof payload?.error === 'string' && payload.error.trim()
+        ? payload.error.trim()
+        : '';
+
+  const streamUrl =
+    typeof payload?.stream_url === 'string' && isSafeExternalHref(payload.stream_url)
+      ? payload.stream_url
+      : undefined;
+
+  if (status >= 200 && status < 300 && streamUrl) {
+    const extLower = (payload?.ext || '').toLowerCase();
+    const isHls = Boolean(payload?.is_hls) || /\.m3u8(\?|$)/i.test(streamUrl) || extLower === 'm3u8';
+    const isMp4 = !isHls && (/\.mp4(\?|$)/i.test(streamUrl) || extLower === 'mp4');
+    const webpageUrl =
+      typeof payload?.webpage_url === 'string' && isSafeExternalHref(payload.webpage_url)
+        ? payload.webpage_url
+        : rawUrl;
+    const durationSec =
+      typeof payload?.duration === 'number' && Number.isFinite(payload.duration) && payload.duration > 0
+        ? payload.duration
+        : undefined;
+
+    return {
+      url: webpageUrl,
+      platform: detected.id,
+      platformLabel: payload?.extractor || detected.label || 'Veb-havola',
+      canConvertDirectly: true,
+      suggestedTitle: title || `${detected.label || 'Video'} video`,
+      title,
+      durationSec,
+      thumbnail,
+      extractor: payload?.extractor || undefined,
+      streamUrl,
+      streamType: isHls ? 'hls' : isMp4 ? 'mp4' : 'stream',
+      message: isHls
+        ? 'HLS oqimi topildi. Quyida ko‘rish yoki yuklab olishingiz mumkin.'
+        : 'Video oqimi tayyor. Quyida ko‘rish yoki yuklab olishingiz mumkin.',
+    };
+  }
+
+  const reasonCode =
+    status === 410
+      ? 'HTTP_410'
+      : status === 403
+        ? 'FORBIDDEN'
+        : status === 401
+          ? 'LOGIN_REQUIRED'
+          : 'STREAM_BLOCKED';
+
+  const isInvalidInput = status === 400 && detail && !/bermadi/i.test(detail);
+
+  return buildBlockedInspectResult(rawUrl, {
+    reasonCode,
+    message: isInvalidInput ? detail : detail || STREAM_BLOCKED_COPY,
+    title,
+    thumbnail,
+  });
+}
+

@@ -16,7 +16,7 @@ interface StreamPreviewPlayerProps {
 }
 
 const HUMAN_PLAYBACK_ERROR =
-  'Bu videoni shu yerdan ijro etib bo‘lmadi. Uni pastdagi tugma orqali asl saytida ochib ko‘rishingiz mumkin.';
+  "Ushbu platforma oqimni serverdan to'g'ridan-to'g'ri bermadi";
 
 export function StreamPreviewPlayer({
   originalUrl,

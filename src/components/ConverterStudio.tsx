@@ -29,6 +29,7 @@ import type {
 import {
   MP3_BITRATE_OPTIONS,
   MP4_PRESET_OPTIONS,
+  buildBlockedInspectResult,
   detectPlatform,
   estimateOutputSizeBytes,
   formatBytes,
@@ -36,8 +37,11 @@ import {
   getInstantThumbnailPreview,
   getNewYearCountdown,
   getQualityLabel,
+  getRenderBackendBaseUrl,
   isSafeExternalHref,
+  mapRemoteInfoToInspectResult,
   validateTrimRange,
+  type RemoteVideoInfoPayload,
 } from '../utils/media';
 import { StreamPreviewPlayer } from './StreamPreviewPlayer';
 
@@ -247,6 +251,13 @@ export function ConverterStudio({
     const trimmed = rawUrl.trim();
     if (!trimmed) return;
 
+    const detected = detectPlatform(trimmed);
+    if (!detected.isValidHttpUrl) {
+      setErrorMessage('Iltimos, to‘g‘ri http:// yoki https:// video havolasini kiriting.');
+      setInspectResult(null);
+      return;
+    }
+
     inspectAbortRef.current?.abort();
     const controller = new AbortController();
     inspectAbortRef.current = controller;
@@ -256,24 +267,28 @@ export function ConverterStudio({
     setIsInspecting(true);
     lastInspectedUrlRef.current = trimmed;
 
+    const backendBase = getRenderBackendBaseUrl(import.meta.env.VITE_BACKEND_URL);
+
     try {
-      const res = await fetch('/api/inspect', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: trimmed }),
+      const res = await fetch(`${backendBase}/info?url=${encodeURIComponent(trimmed)}`, {
+        method: 'GET',
         signal: controller.signal,
       });
-      const data = (await res.json()) as InspectUrlResult & { error?: string };
-      if (controller.signal.aborted) return;
-      if (!res.ok) {
-        setErrorMessage(data.error || 'Havolani tekshirib bo‘lmadi.');
-        setInspectResult(null);
-        return;
+      let data: RemoteVideoInfoPayload | null = null;
+      try {
+        data = (await res.json()) as RemoteVideoInfoPayload;
+      } catch {
+        data = null;
       }
-      setInspectResult(data);
+      if (controller.signal.aborted) return;
+
+      const mapped = mapRemoteInfoToInspectResult(trimmed, res.status, data);
+      setInspectResult(mapped);
     } catch (err) {
       if (err instanceof DOMException && err.name === 'AbortError') return;
-      setErrorMessage('Havolani tekshirishda tarmoq xatoligi yuz berdi.');
+      if (!controller.signal.aborted) {
+        setInspectResult(buildBlockedInspectResult(trimmed));
+      }
     } finally {
       if (!controller.signal.aborted) {
         setIsInspecting(false);
@@ -312,6 +327,9 @@ export function ConverterStudio({
     const trimmed = urlInput.trim();
     if (!trimmed) {
       setErrorMessage('Iltimos, avval video havolasini kiriting.');
+      return;
+    }
+    if (isInspecting && lastInspectedUrlRef.current === trimmed) {
       return;
     }
     setActiveJob(null);
@@ -481,6 +499,7 @@ export function ConverterStudio({
   const instantThumbUrl = sourceMode === 'url' ? getInstantThumbnailPreview(urlInput) : null;
   const previewThumbSrc =
     inspectResult?.thumbnailProxyUrl ||
+    (inspectResult?.thumbnail && isSafeExternalHref(inspectResult.thumbnail) ? inspectResult.thumbnail : null) ||
     (instantThumbUrl ? `/api/thumbnail?url=${encodeURIComponent(instantThumbUrl)}` : null);
   const showUrlPreviewCard =
     sourceMode === 'url' &&

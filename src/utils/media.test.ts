@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  DEFAULT_RENDER_BACKEND_URL,
+  STREAM_BLOCKED_COPY,
+  buildBlockedInspectResult,
   detectPlatform,
   estimateOutputSizeBytes,
   filterHistory,
@@ -8,6 +11,8 @@ import {
   formatDuration,
   getInstantThumbnailPreview,
   getNewYearCountdown,
+  getRenderBackendBaseUrl,
+  mapRemoteInfoToInspectResult,
   parseTimecode,
   validateTrimRange,
 } from './media';
@@ -155,4 +160,52 @@ test('getNewYearCountdown calculates remaining days and New Year window accurate
   assert.equal(nyDay.isNewYearWindow, true);
   assert.equal(nyDay.label, 'Yangi 2027-yil muborak!');
 });
+
+test('getRenderBackendBaseUrl defaults to Render URL and trims trailing slashes', () => {
+  assert.equal(getRenderBackendBaseUrl(), DEFAULT_RENDER_BACKEND_URL);
+  assert.equal(getRenderBackendBaseUrl('  https://example.onrender.com/// '), 'https://example.onrender.com');
+  assert.equal(getRenderBackendBaseUrl('javascript:alert(1)'), DEFAULT_RENDER_BACKEND_URL);
+});
+
+test('mapRemoteInfoToInspectResult maps MP4, HLS, and 410/403/block responses', () => {
+  const mp4 = mapRemoteInfoToInspectResult('https://example.com/watch/1', 200, {
+    title: 'Test MP4',
+    thumbnail: 'https://cdn.example.com/thumb.jpg',
+    duration: 42,
+    stream_url: 'https://cdn.example.com/video.mp4',
+    ext: 'mp4',
+    is_hls: false,
+    webpage_url: 'https://example.com/watch/1',
+  });
+  assert.equal(mp4.canConvertDirectly, true);
+  assert.equal(mp4.streamType, 'mp4');
+  assert.equal(mp4.streamUrl, 'https://cdn.example.com/video.mp4');
+  assert.equal(mp4.durationSec, 42);
+  assert.equal(mp4.thumbnail, 'https://cdn.example.com/thumb.jpg');
+
+  const hls = mapRemoteInfoToInspectResult('https://example.com/live/2', 200, {
+    title: 'Test HLS',
+    stream_url: 'https://cdn.example.com/playlist.m3u8?token=abc',
+    ext: 'm3u8',
+    is_hls: true,
+  });
+  assert.equal(hls.canConvertDirectly, true);
+  assert.equal(hls.streamType, 'hls');
+
+  for (const status of [410, 403, 422, 502]) {
+    const blocked = mapRemoteInfoToInspectResult('https://example.com/private/3', status, {
+      detail: 'HTTP Error 410: Gone',
+    });
+    assert.equal(blocked.canConvertDirectly, false);
+    assert.equal(blocked.url, 'https://example.com/private/3');
+    assert.match(blocked.message, /Ushbu platforma oqimni serverdan to'g'ridan-to'g'ri bermadi/i);
+    assert.doesNotMatch(blocked.message, /fayl sifatida yuklang/i);
+  }
+
+  const netBlocked = buildBlockedInspectResult('https://example.com/net/4');
+  assert.equal(netBlocked.canConvertDirectly, false);
+  assert.equal(netBlocked.message, STREAM_BLOCKED_COPY);
+  assert.equal(netBlocked.url, 'https://example.com/net/4');
+});
+
 
